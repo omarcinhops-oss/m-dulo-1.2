@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1.2: Mis Obligaciones como Operador</title>
+    
+    <style>
+        :root {
+            --unam-blue: #002456;
+            --unam-gold: #E5A823;
+            --unam-dark: #001a3d;
+            --vial-red: #b91c1c;
+            --safety-blue: #3b82f6;
+        }
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--unam-dark);
+            color: white; font-family: 'Open Sans', sans-serif, system-ui;
+            overflow: hidden;
+        }
+        #loader {
+            position: fixed; inset: 0; background: var(--unam-dark);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        .loader-bus { font-size: 3rem; color: var(--unam-gold); animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    </style>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'unam-blue': '#002456',
+                        'unam-gold': '#E5A823',
+                        'unam-dark': '#001a3d',
+                        'vial-red': '#b91c1c',
+                    },
+                    fontFamily: {
+                        'title': ['Montserrat', 'sans-serif'],
+                        'body': ['Open Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+        .moving-lines {
+            position: absolute; width: 100%; height: 100%;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(229,168,35,0.06) 50px, rgba(229,168,35,0.06) 100px);
+            animation: moveRoad 3s linear infinite; z-index: 0;
+        }
+        @keyframes moveRoad { from { background-position: 0 0; } to { background-position: 0 100px; } }
+
+        .progress-road { height: 6px; background: rgba(255,255,255,0.1); position: relative; width: 100%; }
+        #busTracker {
+            position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%);
+            transition: left 0.1s linear; z-index: 70;
+            filter: drop-shadow(0 0 8px var(--unam-gold));
+        }
+
+        .snap-center { scroll-snap-align: center; }
+        .text-shadow-heavy { text-shadow: 4px 4px 8px rgba(0,0,0,0.9); }
+        
+        .article-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: white;
+            color: var(--unam-blue);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border-left: 10px solid var(--unam-gold);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .article-card:hover { transform: scale(1.01); box-shadow: 0 30px 60px rgba(0,0,0,0.4); }
+
+        /* Contenedor con padding para evitar la barra superior */
+        .slide-container {
+            height: 100%;
+            width: 100%;
+            padding-top: 100px; /* Espacio para el header */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .quiz-feedback-box {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-unam-dark antialiased overflow-hidden text-white font-body">
+
+    <!-- Pantalla de Carga -->
+    <div id="loader">
+        <div class="loader-bus"><i class="fa-solid fa-bus-simple text-unam-gold"></i></div>
+        <p class="mt-4 font-black tracking-widest text-unam-gold uppercase text-xs text-center px-4">Optimizando material de enseñanza...</p>
+    </div>
+
+    <div class="moving-lines"></div>
+
+    <!-- HEADER CON LEYENDA -->
+    <div class="absolute top-0 left-0 w-full z-[60] bg-unam-blue border-b-2 border-unam-gold shadow-2xl">
+        <div class="px-6 py-4">
+            <div class="flex justify-between items-center mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-black uppercase tracking-[0.2em] text-white">Módulo 1.2: Mis Obligaciones</span>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <span class="hidden md:flex items-center gap-2 text-[10px] font-black text-white italic animate-pulse bg-white/10 px-4 py-1.5 rounded-full border border-white/20 uppercase tracking-tighter">
+                        <i class="fa-solid fa-hand-pointer text-unam-gold"></i> dar clic aquí para visualizar en pantalla completa
+                    </span>
+                    <button onclick="toggleFullScreen()" class="bg-unam-gold text-unam-blue p-2.5 rounded-xl hover:bg-white transition-all shadow-xl active:scale-90">
+                        <i class="fa-solid fa-expand text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="progress-road rounded-full">
+                <div id="busTracker" class="text-unam-gold text-2xl md:text-4xl">
+                    <i class="fa-solid fa-bus"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <div class="absolute inset-y-0 left-0 right-0 flex justify-between items-center px-4 md:px-8 pointer-events-none z-50">
+        <button onclick="scrollPrev()" class="pointer-events-auto w-12 h-12 md:w-20 md:h-20 bg-unam-gold text-unam-blue rounded-full shadow-2xl flex items-center justify-center text-xl md:text-3xl active:scale-90 transition-all border-4 md:border-8 border-unam-blue hover:scale-110">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button onclick="scrollNext()" class="pointer-events-auto w-12 h-12 md:w-20 md:h-20 bg-unam-gold text-unam-blue rounded-full shadow-2xl flex items-center justify-center text-xl md:text-3xl active:scale-90 transition-all border-4 md:border-8 border-unam-blue hover:scale-110">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- TRACK -->
+    <div id="sliderTrack" class="flex w-full h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth hide-scrollbar relative z-10">
+        
+        <!-- 1: PORTADA -->
+        <section class="snap-center w-full h-full flex-shrink-0 px-6">
+            <div class="slide-container">
+                <div class="max-w-6xl w-full flex flex-col lg:flex-row items-center gap-12 text-shadow-none">
+                    <div class="flex-1 text-center lg:text-left">
+                        <h1 class="text-5xl md:text-8xl font-black text-white leading-[0.8] uppercase text-shadow-heavy mb-8 tracking-tighter">
+                            Mis Obligaciones <br><span class="text-unam-gold italic font-extrabold text-6xl md:text-7xl">como Operador</span>
+                        </h1>
+                        <div class="bg-unam-blue/60 backdrop-blur-md border-l-[12px] border-unam-gold p-6 mb-10 rounded-r-3xl shadow-xl">
+                            <p class="text-white text-lg md:text-2xl font-bold leading-tight uppercase tracking-tight">
+                                Lineamientos Generales para la Movilidad Integral en Ciudad Universitaria.
+                            </p>
+                        </div>
+                        <button onclick="scrollNext()" class="bg-white text-unam-blue px-12 py-5 rounded-2xl font-black text-xl md:text-2xl shadow-2xl hover:bg-unam-gold hover:scale-105 active:scale-95 transition-all uppercase border-b-[8px] border-black/20">
+                            VER REGLAMENTO <i class="fa-solid fa-scale-balanced ml-3"></i>
+                        </button>
+                    </div>
+                    <div class="flex-1 hidden lg:flex justify-center items-center opacity-10">
+                        <i class="fa-solid fa-clipboard-check text-[300px]"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2: CAPÍTULO I - DISPOSICIONES GENERALES -->
+        <section class="snap-center w-full h-full flex-shrink-0 bg-slate-100 px-6">
+            <div class="slide-container">
+                <div class="max-w-7xl w-full text-unam-blue">
+                    <div class="flex items-center gap-6 mb-10">
+                        <div class="w-16 h-16 bg-unam-blue text-white rounded-2xl flex items-center justify-center text-3xl shadow-lg"><i class="fa-solid fa-gavel"></i></div>
+                        <h2 class="text-3xl md:text-6xl font-black uppercase italic tracking-tighter leading-none">Capítulo I</h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+                        <div class="article-card group">
+                            <div class="flex items-center gap-6 mb-4">
+                                <span class="text-4xl font-black text-unam-gold opacity-30 group-hover:opacity-100 transition-opacity leading-none">05</span>
+                                <h3 class="text-2xl font-black uppercase leading-none">Atención a la Autoridad</h3>
+                            </div>
+                            <p class="text-lg font-bold text-gray-700 leading-relaxed mb-4">
+                                Es <strong>obligatorio</strong> atender en todo momento las indicaciones del personal de vialidad (DGSGM), vigilancia (DGAPSU) y personal de brigada vial.
+                            </p>
+                            <div class="mt-auto flex gap-4">
+                                <i class="fa-solid fa-user-shield text-4xl text-unam-blue"></i>
+                            </div>
+                        </div>
+
+                        <div class="article-card group border-l-unam-blue">
+                            <div class="flex items-center gap-6 mb-4">
+                                <span class="text-4xl font-black text-unam-blue opacity-30 group-hover:opacity-100 transition-opacity leading-none">06</span>
+                                <h3 class="text-2xl font-black uppercase leading-none">Prioridad Vial</h3>
+                            </div>
+                            <p class="text-lg font-bold text-gray-700 leading-relaxed mb-4">
+                                Los operadores tienen la <strong>tercera prioridad</strong> en la circulación. Deben responsabilizarse del riesgo que implican y conducir de manera precautoria respetando los lineamientos.
+                            </p>
+                            <div class="mt-auto p-4 bg-unam-blue text-white rounded-xl font-black uppercase text-center text-sm tracking-widest shadow-md">
+                                Conducir con Responsabilidad
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3: CAPÍTULO VI - DEL PUMABÚS -->
+        <section class="snap-center w-full h-full flex-shrink-0 bg-white px-6">
+            <div class="slide-container">
+                <div class="max-w-7xl w-full text-unam-blue">
+                    <h2 class="text-3xl md:text-6xl font-black mb-12 uppercase text-center tracking-tighter leading-none">Del Pumabús</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="article-card border-l-unam-blue">
+                            <div class="flex items-center gap-6 mb-6">
+                                <i class="fa-solid fa-road text-4xl text-unam-gold"></i>
+                                <h3 class="text-2xl font-black uppercase leading-tight">Art. 26: Circulación</h3>
+                            </div>
+                            <p class="text-lg md:text-xl font-semibold text-gray-700 leading-relaxed">
+                                Debe circular <strong>única y exclusivamente</strong> al interior de Ciudad Universitaria por el carril confinado o el carril compartido próximo al de extrema derecha.
+                            </p>
+                        </div>
+                        <div class="article-card border-l-vial-red">
+                            <div class="flex items-center gap-6 mb-6">
+                                <i class="fa-solid fa-gauge-high text-4xl text-vial-red"></i>
+                                <h3 class="text-2xl font-black uppercase text-vial-red leading-tight">Art. 27: Velocidad</h3>
+                            </div>
+                            <div class="flex items-center gap-8">
+                                <div class="w-24 h-24 rounded-full border-[10px] border-vial-red flex items-center justify-center text-4xl font-black text-slate-800 shadow-xl shrink-0">40</div>
+                                <p class="text-lg md:text-xl font-bold text-gray-800 leading-snug">
+                                    Respetar la velocidad máxima de circulación en vialidad interna: <strong>40 kilómetros por hora</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4: CAPÍTULO VII - PREFERENCIAS -->
+        <section class="snap-center w-full h-full flex-shrink-0 bg-slate-200 px-6">
+            <div class="slide-container">
+                <div class="max-w-7xl w-full text-unam-blue">
+                    <h2 class="text-3xl md:text-6xl font-black mb-12 uppercase text-center tracking-tighter">Preferencias</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-8 rounded-[4rem] shadow-2xl flex flex-col items-center text-center border-l-8 border-vial-red">
+                            <div class="w-20 h-20 bg-red-100 text-vial-red rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                                <i class="fa-solid fa-truck-medical"></i>
+                            </div>
+                            <h3 class="text-2xl font-black uppercase mb-4">Art. 28: Emergencias</h3>
+                            <p class="text-xl font-bold text-gray-700 leading-snug">
+                                Tienen la <strong>obligación</strong> de ceder el paso a los vehículos de emergencia en todo momento.
+                            </p>
+                        </div>
+                        <div class="bg-unam-blue p-8 rounded-[4rem] shadow-2xl flex flex-col items-center text-center text-white border-l-8 border-unam-gold">
+                            <div class="w-20 h-20 bg-white text-unam-blue rounded-full flex items-center justify-center text-4xl mb-6 shadow-xl">
+                                <i class="fa-solid fa-wheelchair"></i>
+                            </div>
+                            <h3 class="text-2xl font-black uppercase mb-4 text-unam-gold">Art. 29: Inclusión</h3>
+                            <p class="text-xl font-bold leading-snug">
+                                Deben dar <strong>preferencia de paso</strong> a personas con alguna discapacidad o movilidad limitada.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5: PROHIBICIONES ESTRICTAS -->
+        <section class="snap-center w-full h-full flex-shrink-0 bg-vial-red px-6 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20 bg-[repeating-linear-gradient(45deg,#000,#000_15px,#fff_15px,#fff_30px)]"></div>
+            <div class="slide-container">
+                <div class="max-w-7xl w-full z-10 overflow-y-auto h-full hide-scrollbar pb-24">
+                    <div class="flex flex-col md:flex-row items-center gap-6 mb-10">
+                        <div class="w-16 h-16 bg-white text-vial-red rounded-full flex items-center justify-center text-4xl shadow-2xl shrink-0"><i class="fa-solid fa-ban"></i></div>
+                        <h2 class="text-3xl md:text-7xl font-black text-white uppercase italic tracking-tighter leading-none">Artículo 30: Prohibido</h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div class="bg-unam-dark p-6 rounded-3xl border-2 border-white/30 flex gap-4 items-center shadow-lg">
+                            <i class="fa-solid fa-wine-glass-slash text-unam-gold text-2xl shrink-0"></i>
+                            <p class="text-base font-bold">Conducir bajo efectos de alcohol o drogas.</p>
+                        </div>
+                        <div class="bg-unam-dark p-6 rounded-3xl border-2 border-white/30 flex gap-4 items-center shadow-lg">
+                            <i class="fa-solid fa-bolt-lightning text-unam-gold text-2xl shrink-0"></i>
+                            <p class="text-base font-bold">Frenar bruscamente sin causa justificada.</p>
+                        </div>
+                        <div class="bg-unam-dark p-6 rounded-3xl border-2 border-white/30 flex gap-4 items-center shadow-lg">
+                            <i class="fa-solid fa-graduation-cap text-unam-gold text-2xl shrink-0"></i>
+                            <p class="text-base font-bold">Recibir o impartir lecciones de manejo.</p>
+                        </div>
+                        <div class="bg-unam-dark p-6 rounded-3xl border-2 border-white/30 flex gap-4 items-center shadow-lg">
+                            <i class="fa-solid fa-flag-checkered text-unam-gold text-2xl shrink-0"></i>
+                            <p class="text-base font-bold">Realizar carreras o competencias.</p>
+                        </div>
+                        <div class="bg-unam-dark p-6 rounded-3xl border-2 border-white/30 flex gap-4 items-center shadow-lg">
+                            <i class="fa-solid fa-backward-step text-unam-gold text-2xl shrink-0"></i>
+                            <p class="text-base font-bold">Circular en reversa por más de 20 metros.</p>
+                        </div>
+                        <div class="bg-unam-dark p-6 rounded-3xl border-2 border-white/30 flex gap-4 items-center shadow-lg">
+                            <i class="fa-solid fa-wrench text-unam-gold text-2xl shrink-0"></i>
+                            <p class="text-base font-bold">Uso del vehículo para pruebas mecánicas.</p>
+                        </div>
+                        <div class="bg-unam-dark p-8 rounded-[3rem] border-4 border-unam-gold flex gap-6 items-center shadow-2xl col-span-1 md:col-span-2 lg:col-span-3">
+                            <i class="fa-solid fa-triangle-exclamation text-5xl text-vial-red animate-pulse shrink-0"></i>
+                            <p class="text-lg md:text-2xl font-black uppercase tracking-tight">
+                                INVADIR CICLOPISTAS, ACERAS O ÁREAS PEATONALES.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6: QUIZ FINAL -->
+        <section class="snap-center w-full h-full flex-shrink-0 bg-unam-gold px-4">
+            <div class="slide-container">
+                <div id="quizContainer" class="bg-white rounded-[3rem] shadow-2xl flex flex-col overflow-hidden border-[12px] border-unam-blue relative w-full max-w-5xl h-[80vh]">
+                    <div class="bg-unam-blue p-6 flex justify-between items-center text-white border-b-[10px] border-unam-gold shrink-0">
+                        <div class="flex items-center gap-4 font-black italic">
+                            <i class="fa-solid fa-id-card-clip text-unam-gold text-3xl"></i>
+                            <span class="text-xl md:text-2xl uppercase tracking-tighter leading-none">Examen 1.2</span>
+                        </div>
+                        <div class="flex gap-2 md:gap-3" id="quizStepDots"></div>
+                    </div>
+                    
+                    <!-- Área con scroll corregida -->
+                    <div id="questionWrapper" class="p-8 md:p-12 flex-grow overflow-y-auto hide-scrollbar flex flex-col">
+                        <div id="questionText" class="text-2xl md:text-4xl font-black text-unam-blue mb-10 leading-tight italic uppercase text-center tracking-tighter shrink-0">Cargando evaluación...</div>
+                        <div id="optionsContainer" class="grid grid-cols-1 gap-4 mb-10"></div>
+                        
+                        <!-- Retroalimentación destacada -->
+                        <div id="quizFeedback" class="p-8 rounded-[2.5rem] font-black text-center hidden text-xl md:text-3xl shadow-xl border-8 mb-10 quiz-feedback-box"></div>
+                    </div>
+                </div>
+
+                <!-- RESULTADO FINAL -->
+                <div id="quizResult" class="hidden text-center bg-unam-blue p-12 rounded-[5rem] border-[20px] border-white text-white shadow-2xl w-full max-w-4xl overflow-y-auto max-h-[80vh]">
+                    <div class="text-[8rem] leading-none mb-6 text-unam-gold">🏆</div>
+                    <h2 class="text-5xl md:text-8xl font-black mb-8 uppercase text-white leading-none text-shadow-heavy">¡LISTO!</h2>
+                    <p id="resultScore" class="text-2xl md:text-4xl font-black mb-12 uppercase tracking-widest text-center border-y border-white/20 py-6 inline-block"></p>
+                    
+                    <div class="flex flex-col md:flex-row gap-8 justify-center pb-8">
+                        <button onclick="restartQuiz()" class="bg-white text-unam-blue px-12 py-6 rounded-[2.5rem] font-black text-2xl active:scale-95 transition-all uppercase shadow-xl hover:bg-slate-200">Reintentar</button>
+                        <button onclick="finalizarModulo()" class="bg-unam-gold text-unam-blue px-14 py-7 rounded-[2.5rem] font-black text-2xl md:text-4xl shadow-2xl active:scale-95 transition-all uppercase border-b-[12px] border-black/20 animate-pulse">
+                            FINALIZAR <i class="fa-solid fa-flag-checkered ml-3 text-unam-blue"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const track = document.getElementById('sliderTrack');
+        const busTracker = document.getElementById('busTracker');
+        const urlSiguienteModulo = ""; 
+
+        window.onload = () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.remove(), 500);
+            loadQ(0);
+        };
+
+        track.addEventListener('scroll', () => {
+            const scrollTotal = track.scrollWidth - track.clientWidth;
+            const progress = (track.scrollLeft / (scrollTotal || 1)) * 100;
+            busTracker.style.left = progress + '%';
+        });
+
+        function scrollNext() { track.scrollBy({ left: window.innerWidth, behavior: 'smooth' }); }
+        function scrollPrev() { track.scrollBy({ left: -window.innerWidth, behavior: 'smooth' }); }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function finalizarModulo() {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            if (urlSiguienteModulo !== "") window.parent.location.href = urlSiguienteModulo;
+            else {
+                const res = document.getElementById('resultScore');
+                res.innerHTML = "MÓDULO CONCLUIDO<br><span class='text-unam-gold text-xl mt-4 block font-bold'>Proceso completado con éxito.</span>";
+            }
+        }
+
+        const quizData = [
+            { q: "¿A quiénes es OBLIGATORIO atender indicaciones en vialidad?", o: ["Solo a Vigilancia", "Personal vial, Vigilancia y Brigadas", "Solo a Pasajeros"], a: 1, f: "Correcto. El Art. 5 establece que vialidad, vigilancia y brigadas son autoridad obligatoria." },
+            { q: "¿Qué prioridad tiene el operador en la circulación?", o: ["Primera", "Segunda", "Tercera"], a: 2, f: "Bien. El Art. 6 indica que los operadores tienen la tercera prioridad, tras peatones y ciclistas." },
+            { q: "¿Cuál es la velocidad máxima permitida en vialidad interna?", o: ["30 km/h", "40 km/h", "50 km/h"], a: 1, f: "Así es. El Art. 27 limita la velocidad a 40 km/h para garantizar seguridad vial." },
+            { q: "¿Qué distancia máxima se permite circular en reversa?", o: ["10 metros", "20 metros", "50 metros"], a: 1, f: "Correcto. El Art. 30 prohíbe terminantemente exceder los 20 metros en reversa." },
+            { q: "¿Es correcto invadir ciclopistas si no hay ciclistas?", o: ["Sí, para avanzar", "No, está prohibido", "Solo en horarios de poca gente"], a: 1, f: "Excelente. El Art. 30 prohíbe invadir ciclopistas, aceras o áreas peatonales sin excepción." },
+            { q: "Al acercarse un vehículo de emergencia, el operador debe:", o: ["Acelerar", "Tocar el claxon", "Ceder el paso"], a: 2, f: "Esencial. El Art. 28 obliga a ceder el paso a ambulancias, bomberos y patrullas." }
+        ];
+
+        let currentQ = 0, score = 0;
+
+        function loadQ(idx) {
+            currentQ = idx;
+            const q = quizData[idx];
+            document.getElementById('questionText').innerText = q.q;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            document.getElementById('questionWrapper').scrollTop = 0;
+            
+            q.o.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = "w-full text-left p-6 md:p-8 rounded-[2rem] border-4 border-slate-200 font-black text-lg md:text-2xl text-unam-blue bg-white shadow-lg active:scale-95 transition-all hover:bg-slate-50 shrink-0";
+                b.innerText = opt;
+                b.onclick = () => {
+                    document.querySelectorAll('#optionsContainer button').forEach(btn => btn.disabled = true);
+                    const feedback = document.getElementById('quizFeedback');
+                    feedback.classList.remove('hidden');
+                    
+                    if (i === q.a) {
+                        score++;
+                        b.classList.replace('border-slate-200', 'border-green-600');
+                        feedback.innerHTML = "<i class='fa-solid fa-circle-check mr-2'></i> ¡CORRECTO! " + q.f;
+                        feedback.className = "p-8 rounded-[2rem] font-black text-center block bg-green-600 text-white text-xl md:text-2xl shadow-2xl border-b-[10px] border-green-800 animate-bounce mb-10";
+                    } else {
+                        b.classList.replace('border-slate-200', 'border-vial-red');
+                        feedback.innerHTML = "<i class='fa-solid fa-circle-xmark mr-2'></i> INCORRECTO. " + q.f;
+                        feedback.className = "p-8 rounded-[2rem] font-black text-center block bg-vial-red text-white text-xl md:text-2xl shadow-2xl border-b-[10px] border-red-800 mb-10";
+                    }
+
+                    // Forzar scroll suave hasta la retroalimentación
+                    setTimeout(() => {
+                        feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+
+                    setTimeout(() => {
+                        if (currentQ < quizData.length - 1) loadQ(currentQ + 1);
+                        else finish();
+                    }, 3500);
+                };
+                container.appendChild(b);
+            });
+
+            const stepDots = document.getElementById('quizStepDots');
+            stepDots.innerHTML = '';
+            quizData.forEach((_, i) => {
+                const d = document.createElement('div');
+                d.className = i === idx ? "w-12 h-3 rounded-full bg-unam-gold shadow-md" : "w-4 h-3 rounded-full bg-white/40";
+                stepDots.appendChild(d);
+            });
+        }
+
+        function finish() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+            document.getElementById('resultScore').innerText = `ACIERTO: ${score} DE ${quizData.length}`;
+        }
+
+        function restartQuiz() {
+            score = 0;
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            loadQ(0);
+        }
+    </script>
+</body>
+</html>
